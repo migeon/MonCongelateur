@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b5b"><meta name="description" content="Inventaire simple de votre congélateur, même hors connexion.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Mon Congélateur</title><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar"><div><div class="eyebrow">MON INVENTAIRE</div><h1>Mon Congélateur <span>❄️</span></h1></div><button id="installBtn" class="install hidden">Installer</button></header>
+<nav class="tabs" aria-label="Navigation">
+<button class="tab active" data-page="home">🏠 <span>Accueil</span></button>
+<button class="tab" data-page="stock">📦 <span>Stock</span></button>
+<button class="tab add-tab" data-page="edit">＋ <span>Ajouter</span></button>
+<button class="tab" data-page="search">🔎 <span>Recherche</span></button>
+<button class="tab" data-page="settings">⚙️ <span>Réglages</span></button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="welcome"><div><p class="muted">Votre congélateur, en un coup d’œil</p><h2>Bonjour !</h2></div><div class="snow">❄️</div></div>
+<div class="stats"><article><strong id="statTotal">0</strong><span>Fiches</span></article><article class="urgent"><strong id="statUrgent">0</strong><span>À surveiller</span></article><article class="empty"><strong id="statEmpty">0</strong><span>À réapprovisionner</span></article></div>
+<div class="section-head"><div><h2>À consommer en premier</h2><p class="muted">Classés par date limite de consommation</p></div></div>
+<div id="priorityList" class="product-list"></div>
+<div class="section-head"><h2>À réapprovisionner</h2></div><div id="emptyList" class="product-list"></div>
+</section>
+<section id="stock" class="page"><div class="page-title"><div><p class="muted">Tout ce qui est enregistré</p><h2>Mon stock</h2></div><button class="primary" data-go="edit">＋ Ajouter</button></div><div id="stockList" class="product-list"></div></section>
+<section id="edit" class="page"><div class="page-title"><div><p class="muted" id="formKicker">Nouvelle fiche</p><h2 id="formTitle">Ajouter un produit</h2></div></div>
+<form id="productForm" class="panel">
+<input type="hidden" id="productId">
+<label>Nom du produit <b>*</b><input id="name" required maxlength="80" placeholder="Ex. steaks hachés"></label>
+<div class="form-grid"><label>Type<select id="type"><option value="">Non renseigné</option></select></label><label>Quantité <b>*</b><input id="quantity" type="number" min="0" step="any" value="1" required></label></div>
+<div class="form-grid"><label>Unité<select id="unit"><option>unité</option><option>sac</option><option>part</option><option>g</option><option>kg</option></select></label><label>Date d’entrée<input id="entryDate" type="date"></label></div>
+<label class="checkline"><input id="manualDlc" type="checkbox"> Saisir une DLC manuellement</label>
+<label id="dlcWrap" class="hidden">Date limite de consommation<input id="dlc" type="date"></label>
+<p id="dlcHint" class="hint">La DLC sera calculée automatiquement selon le type sélectionné.</p>
+<label>Emplacement<select id="location"><option value="">Non renseigné</option></select></label>
+<div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button" id="cancelEdit" class="secondary">Annuler</button></div>
+</form></section>
+<section id="search" class="page"><div class="page-title"><div><p class="muted">Retrouvez une fiche rapidement</p><h2>Recherche</h2></div></div><input id="searchInput" class="searchbox" placeholder="Nom du produit…"><div id="searchResults" class="product-list"></div></section>
+<section id="settings" class="page"><div class="page-title"><div><p class="muted">Personnalisez votre inventaire</p><h2>Réglages</h2></div></div>
+<div class="panel"><h3>Types de produits</h3><p class="muted">Modifiez les durées utilisées pour calculer la DLC.</p><div id="typesEditor"></div><form id="typeForm" class="inline-form"><input id="newTypeName" placeholder="Nouveau type" required><input id="newTypeDays" type="number" min="1" placeholder="Jours" required><button class="primary">＋</button></form></div>
+<div class="panel"><h3>Configuration du congélateur</h3><label>Modèle<select id="freezerKind"><option value="drawers">À tiroirs</option><option value="chest">Coffre</option></select></label><label id="drawerCountWrap">Nombre de tiroirs<input id="drawerCount" type="number" min="1" max="20" value="4"></label><label id="basketCountWrap" class="hidden">Nombre de paniers<input id="basketCount" type="number" min="0" max="20" value="2"></label><button id="saveFreezer" class="primary">Enregistrer le rangement</button></div>
+<div class="panel"><h3>Sauvegarde</h3><p class="muted">Exportez vos fiches et réglages dans un fichier JSON, puis importez-le sur un autre appareil.</p><div class="actions"><button id="exportBtn" class="primary">Exporter la sauvegarde</button><label class="secondary file-label">Importer<input id="importFile" type="file" accept="application/json"></label></div><p class="hint">Les données sont conservées sur cet appareil. Pour synchroniser automatiquement plusieurs appareils, un service cloud devra être connecté.</p></div>
+<div class="panel about"><b>Mon Congélateur</b><span class="muted">Application installable · fonctionne hors connexion</span><span id="appStatus" class="hint">Vérification du mode hors connexion…</span></div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="consumeDialog"><form method="dialog" class="dialog-body"><h3>Mettre à jour la quantité</h3><p id="consumeName"></p><label>Quantité restante<input id="newQuantity" type="number" min="0" step="any"></label><div class="actions"><button value="cancel" class="secondary">Annuler</button><button id="saveQuantity" value="default" class="primary">Valider</button></div></form></dialog>
+<script src="./app.js"></script>
+</body></html>
