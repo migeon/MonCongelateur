@@ -19,6 +19,7 @@ self.addEventListener('install', event => {
   );
 });
 
+
 // Activation et suppression des anciens caches
 self.addEventListener('activate', event => {
   event.waitUntil(
