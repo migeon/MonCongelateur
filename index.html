@@ -47,5 +47,17 @@
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="consumeDialog"><form method="dialog" class="dialog-body"><h3>Mettre à jour la quantité</h3><p id="consumeName"></p><label>Quantité restante<input id="newQuantity" type="number" min="0" step="any"></label><div class="actions"><button value="cancel" class="secondary">Annuler</button><button id="saveQuantity" value="default" class="primary">Valider</button></div></form></dialog>
-<script src="./app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(registration => {
+        console.log('Service Worker enregistré :', registration.scope);
+      })
+      .catch(error => {
+        console.error('Erreur Service Worker :', error);
+      });
+  });
+}
+</script>
 </body></html>
