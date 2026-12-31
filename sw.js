@@ -7,10 +7,12 @@ const ASSETS = [
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-// Installation de la nouvelle version
+// Installation
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -19,7 +21,7 @@ self.addEventListener('install', event => {
   );
 });
 
-// Activation et nettoyage des anciens caches
+// Activation
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
@@ -69,13 +71,8 @@ self.addEventListener('fetch', event => {
       }
 
       return new Response(
-        'Cette ressource est indisponible hors connexion.',
-        {
-          status: 503,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8'
-          }
-        }
+        'Ressource indisponible hors connexion',
+        { status: 503 }
       );
     }
   })());
