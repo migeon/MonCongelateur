@@ -1,18 +1,16 @@
 
 const CACHE_PREFIX = 'mon-congelateur-';
-const CACHE_NAME = 'mon-congelateur-v3';
+const CACHE_NAME = 'mon-congelateur-v4';
 
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.webmanifest'
 ];
 
-// Installation
+// Installation de la nouvelle version
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -21,7 +19,7 @@ self.addEventListener('install', event => {
   );
 });
 
-// Activation
+// Activation et suppression des anciens caches
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
@@ -37,7 +35,7 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Réseau prioritaire, cache en secours
+// Réseau prioritaire
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -53,7 +51,7 @@ self.addEventListener('fetch', event => {
         cache: 'no-store'
       });
 
-      if (response.ok) {
+      if (response.ok && response.type === 'basic') {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
@@ -71,8 +69,13 @@ self.addEventListener('fetch', event => {
       }
 
       return new Response(
-        'Ressource indisponible hors connexion',
-        { status: 503 }
+        'Application indisponible hors connexion.',
+        {
+          status: 503,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8'
+          }
+        }
       );
     }
   })());
